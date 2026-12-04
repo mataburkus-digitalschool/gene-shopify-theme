@@ -1,0 +1,76 @@
+{%- comment -%}
+  Cookie consent banner (EU opt-in, § 89 ZEK / ePrivacy). Logic lives in
+  assets/cookie-consent.js on top of the Shopify Customer Privacy API:
+  analytics and marketing tracking (incl. app web pixels like TikTok) only
+  runs after consent. Footer link with data-cookie-settings reopens it.
+{%- endcomment -%}
+<style>
+  .cc { --cc-bg:#E3E2DE; --cc-fg:#1A1A1A; --cc-dim:#555; --cc-line:#D2D1CC; --cc-radius:18px; --cc-btn-radius:999px; --cc-font:"Inter", system-ui, sans-serif; --cc-title-font:var(--mono, ui-monospace, Menlo, monospace); --cc-title-size:11.5px; --cc-title-track:.1em; --cc-title-weight:600; --cc-btn-track:0; --cc-btn-case:none; --cc-focus:#1A1A1A; --cc-off:#bdbcb7; --cc-on:#1A1A1A; --cc-knob-on:#ffffff; }
+  .cc[hidden], .cc [hidden] { display:none !important; }
+  .cc { position:fixed; left:16px; right:16px; bottom:16px; z-index:2147483000; display:flex; justify-content:center; pointer-events:none; }
+  .cc__inner { pointer-events:auto; width:100%; max-width:960px; background:var(--cc-bg); color:var(--cc-fg); border:1px solid var(--cc-line); border-radius:var(--cc-radius); box-shadow:0 12px 40px rgba(0,0,0,.28); padding:20px 22px; display:grid; grid-template-columns:1fr auto; gap:16px 28px; align-items:center; font-family:var(--cc-font); max-height:calc(100vh - 32px); overflow:auto; }
+  .cc__title { margin:0 0 6px; font-family:var(--cc-title-font); font-size:var(--cc-title-size); letter-spacing:var(--cc-title-track); text-transform:uppercase; font-weight:var(--cc-title-weight); }
+  .cc__body { margin:0; font-size:13.5px; line-height:1.55; color:var(--cc-dim); }
+  .cc__body a { color:var(--cc-fg); text-decoration:underline; text-underline-offset:2px; }
+  .cc__actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+  .cc__btn { font:inherit; font-size:13px; font-weight:700; letter-spacing:var(--cc-btn-track); text-transform:var(--cc-btn-case); min-height:44px; min-width:128px; padding:0 22px; border-radius:var(--cc-btn-radius); border:1.5px solid var(--cc-fg); background:var(--cc-fg); color:var(--cc-bg); cursor:pointer; transition:opacity .2s; }
+  .cc__btn:hover { opacity:.85; }
+  .cc__btn--ghost { background:transparent; color:var(--cc-fg); }
+  .cc__btn--link { background:transparent; color:var(--cc-fg); border-color:transparent; min-width:0; padding:0 10px; text-decoration:underline; text-underline-offset:3px; }
+  .cc__btn:focus-visible, .cc__switch:focus-visible, .cc__body a:focus-visible { outline:2px solid var(--cc-focus); outline-offset:3px; }
+  .cc__details { grid-column:1 / -1; display:grid; gap:2px; border-top:1px solid var(--cc-line); padding-top:12px; }
+  .cc__row { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px 0; cursor:pointer; }
+  .cc__label { display:flex; flex-direction:column; gap:2px; font-size:14px; }
+  .cc__label small { font-size:12.5px; color:var(--cc-dim); }
+  .cc__switch { appearance:none; -webkit-appearance:none; flex:0 0 auto; width:44px; height:26px; border-radius:999px; background:var(--cc-off); position:relative; cursor:pointer; margin:0; transition:background .2s; }
+  .cc__switch::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .2s; box-shadow:0 1px 3px rgba(0,0,0,.3); }
+  .cc__switch:checked { background:var(--cc-on); }
+  .cc__switch:checked::after { transform:translateX(18px); background:var(--cc-knob-on); }
+  .cc__switch:disabled { opacity:.55; cursor:not-allowed; }
+  .cc__save { justify-self:start; margin-top:6px; }
+  .cc-settings-link { background:none; border:0; padding:0; font:inherit; color:inherit; cursor:pointer; text-decoration:none; }
+  .cc-settings-link:hover { text-decoration:underline; }
+  @media (max-width:749px) {
+    .cc { left:10px; right:10px; bottom:10px; }
+    .cc__inner { grid-template-columns:1fr; padding:18px; }
+    .cc__actions { justify-content:stretch; }
+    .cc__actions .cc__btn:not(.cc__btn--link) { flex:1 1 0; min-width:0; }
+    .cc__actions .cc__btn--link { flex:1 1 100%; order:3; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cc__switch, .cc__switch::after, .cc__btn { transition:none; } }
+</style>
+{%- liquid
+  assign cc_privacy_url = shop.privacy_policy.url
+  if cc_privacy_url == blank
+    assign cc_privacy_url = routes.root_url | append: '/policies/privacy-policy' | replace: '//', '/'
+  endif
+-%}
+<div id="cc-banner" class="cc" role="region" aria-label="Cookie consent" hidden{% if request.design_mode %} data-cc-design-mode{% endif %}>
+  <div class="cc__inner">
+    <div class="cc__text">
+      <p class="cc__title" id="cc-title">Cookies</p>
+      <p class="cc__body">We use essential cookies to run this store. With your permission we also use analytics cookies to see how the site is used and marketing cookies to show you relevant ads. You can change your choice any time under Cookie settings in the footer. <a href="{{ cc_privacy_url }}">Privacy policy</a></p>
+    </div>
+    <div class="cc__details" id="cc-details" data-cc-details hidden>
+      <div class="cc__row">
+        <span class="cc__label"><strong>Essential</strong><small>Cart, checkout and security. Always on.</small></span>
+        <input class="cc__switch" type="checkbox" role="switch" checked disabled aria-label="Essential cookies, always on">
+      </div>
+      <label class="cc__row" for="cc-analytics">
+        <span class="cc__label"><strong>Analytics</strong><small>Anonymous statistics that help us improve the store.</small></span>
+        <input class="cc__switch" type="checkbox" role="switch" id="cc-analytics" data-cc-toggle="analytics">
+      </label>
+      <label class="cc__row" for="cc-marketing">
+        <span class="cc__label"><strong>Marketing</strong><small>Ads and pixels from partners such as TikTok, Meta and Google.</small></span>
+        <input class="cc__switch" type="checkbox" role="switch" id="cc-marketing" data-cc-toggle="marketing">
+      </label>
+      <button type="button" class="cc__btn cc__btn--ghost cc__save" data-cc-action="save">Save choices</button>
+    </div>
+    <div class="cc__actions">
+      <button type="button" class="cc__btn cc__btn--link" data-cc-action="settings" aria-expanded="false" aria-controls="cc-details">Settings</button>
+      <button type="button" class="cc__btn" data-cc-action="reject">Reject</button>
+      <button type="button" class="cc__btn" data-cc-action="accept">Accept all</button>
+    </div>
+  </div>
+</div>
+<script src="{{ 'cookie-consent.js' | asset_url }}" defer="defer"></script>
